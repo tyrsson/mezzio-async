@@ -63,11 +63,12 @@ request-affine state, and MUST document which Mezzio idioms are unsafe under a l
 ### V. Dependency Floor
 
 `php` is `^8.6`. `ext-true_async` and `ext-true_async_server` are required. The package depends on PSR interfaces,
-`laminas/laminas-diactoros`, `symfony/console`, `php-standard-library/psl` and `webware/webware-event` (the PSR-14
-provider, owner decision 2026-12-08), and on no other Webware component at runtime. `webware/provider-ordering-preprocessor`
-is `require-dev` and suggested, so the provider can carry its `#[LoadAfter(...)]` attribute: an attribute nothing reflects
-on costs nothing at runtime, and the resolver itself belongs to the application or skeleton. `laminas/laminas-httphandlerrunner` is added
-only if the optional runner is kept.
+`laminas/laminas-diactoros`, `symfony/console`, `php-standard-library/psl` and two Webware components at runtime:
+`webware/webware-event` (the PSR-14 provider, owner decision 2026-12-08), and
+`webware/webware-configmanager-provider-ordering`, which supplies the `#[LoadBefore(...)]` attribute class. The second
+is a runtime dependency because an attribute whose class is not installed is never matched: the declaration is inert
+unless the class is present, so `require-dev` silently did nothing.
+`laminas/laminas-httphandlerrunner` is added only if the optional runner is kept.
 `webware/webware-console` is development-only and suggested: composition belongs to the skeleton. Exceptions mirror
 the `Webware\Core\Exception` split (configuration failures are never reported as container failures) without
 depending on `webware-core`.

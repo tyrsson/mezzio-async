@@ -36,6 +36,9 @@ $aggregator = new ConfigAggregator([
 The provider carries `#[LoadBefore(App\ConfigProvider::class)]`, so the application provider loads after it and wins
 wherever both set the same key.
 
+The attribute is read by `Webware\ConfigManager\ConfigAggregator`. Under Laminas' aggregator it is inert, so list this
+provider before `App\ConfigProvider` yourself.
+
 That is the whole application change. `config/pipeline.php` and the route files stay as they are, and no application code is added.
 
 `public/index.php` is not the server entry and does not need to change: the server is started from the command line, so that file keeps its FPM meaning and its console use.

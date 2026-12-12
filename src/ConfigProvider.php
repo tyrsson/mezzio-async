@@ -26,8 +26,8 @@ use Webware\Async\Process\RunState;
 use Webware\Async\Process\SignallerInterface;
 use Webware\Async\Server\Container\ServerAdapterFactory;
 use Webware\Async\Server\ServerAdapterInterface;
+use Webware\ConfigManager\Attribute\LoadBefore;
 use Webware\Console\ConsoleInterface;
-use Webware\ProviderOrdering\Attribute\LoadBefore;
 
 use const PHP_SAPI;
 

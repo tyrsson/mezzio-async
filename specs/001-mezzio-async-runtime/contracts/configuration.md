@@ -24,10 +24,11 @@ return [
 
 The `dependencies` block is returned only when `PHP_SAPI === 'cli'`. The console key and the `HttpServerConfig` defaults are always returned.
 
-Provider ordering: declared on the provider itself with `#[LoadAfter(...)]` from `webware/provider-ordering-preprocessor`,
-not by hand-editing `config/config.php`. The application passes `ProviderOrderResolver` to `ConfigAggregator` as a
-pre-processor. Which providers this one must load after (for example `Laminas\HttpHandlerRunner\ConfigProvider` and
-`Mezzio\ConfigProvider` if the optional runner alias is kept, T041) is decided when the provider is written.
+Provider ordering: declared on the provider itself with `#[Webware\ConfigManager\Attribute\LoadBefore(App\ConfigProvider::class)]`,
+not by hand-editing `config/config.php`. `Webware\ConfigManager\ConfigAggregator` orders the provider list from that
+attribute before merging. Laminas' aggregator does not read attributes, so there the provider is listed first instead.
+`webware/webware-configmanager-provider-ordering` supplies the attribute class in `require`, because an attribute whose
+class is not installed is never matched.
 
 ## `ConfigProvider::HTTP_SERVER`
 

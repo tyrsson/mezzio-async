@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "07cb3a8999f5aabeee026c6fa878f0eb",
+    "content-hash": "84aefeaabeb9356650c66cc93f5c7bc1",
     "packages": [
         {
             "name": "laminas/laminas-diactoros",
@@ -2691,6 +2691,64 @@
             ],
             "time": "2026-11-27T13:28:56+00:00",
             "published-time": "2026-11-28T12:12:38+00:00"
+        },
+        {
+            "name": "webware/webware-configmanager-provider-ordering",
+            "version": "1.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/webinertia/webware-configmanager-provider-ordering.git",
+                "reference": "5ba7ceccc3d5e58f7b90cf7107029428d0b41237"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/webinertia/webware-configmanager-provider-ordering/zipball/5ba7ceccc3d5e58f7b90cf7107029428d0b41237",
+                "reference": "5ba7ceccc3d5e58f7b90cf7107029428d0b41237",
+                "shasum": ""
+            },
+            "require": {
+                "php": "~8.4.1 || ~8.5.0 || ~8.6.0"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35.0",
+                "laminas/laminas-config-aggregator": "^1.21",
+                "phpbench/phpbench": "^1.7",
+                "phpunit/phpunit": "^13.4.4",
+                "roave/backward-compatibility-check": "^8.21.0",
+                "roave/security-advisories": "dev-master",
+                "webware/webware-tools": "^2.0.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Webware\\ConfigManager\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "authors": [
+                {
+                    "name": "Joey Smith",
+                    "email": "jsmith@webinertia.net",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Config provider ordering declared on the provider itself, shared by webware-configmanager and laminas/laminas-config-aggregator",
+            "keywords": [
+                "config-aggregator",
+                "config-provider",
+                "laminas",
+                "mezzio",
+                "webware"
+            ],
+            "support": {
+                "issues": "https://github.com/webinertia/webware-configmanager-provider-ordering/issues",
+                "source": "https://github.com/webinertia/webware-configmanager-provider-ordering/tree/1.0.2"
+            },
+            "time": "2026-12-12T20:07:12+00:00",
+            "published-time": "2026-12-12T20:07:18+00:00"
         },
         {
             "name": "webware/webware-event",
@@ -9828,64 +9886,6 @@
             },
             "time": "2024-03-07T20:33:40+00:00",
             "published-time": "2024-03-07T20:34:42+00:00"
-        },
-        {
-            "name": "webware/provider-ordering-preprocessor",
-            "version": "1.0.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/webinertia/provider-ordering-preprocessor.git",
-                "reference": "6081007ba919f87fef29919148128a3bbc46566e"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/webinertia/provider-ordering-preprocessor/zipball/6081007ba919f87fef29919148128a3bbc46566e",
-                "reference": "6081007ba919f87fef29919148128a3bbc46566e",
-                "shasum": ""
-            },
-            "require": {
-                "php": "~8.4.1 || ~8.5.0 || ~8.6.0"
-            },
-            "require-dev": {
-                "infection/infection": "^0.35.0",
-                "laminas/laminas-config-aggregator": "^1.21",
-                "phpbench/phpbench": "^1.7",
-                "phpunit/phpunit": "^13.4.4",
-                "roave/backward-compatibility-check": "^8.21.0",
-                "roave/security-advisories": "dev-master",
-                "webware/webware-tools": "^1.1.8"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Webware\\ProviderOrdering\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "BSD-3-Clause"
-            ],
-            "authors": [
-                {
-                    "name": "Joey Smith",
-                    "email": "jsmith@webinertia.net",
-                    "role": "Developer"
-                }
-            ],
-            "description": "Declares config provider ordering on the provider itself, as a pre-processor for laminas/laminas-config-aggregator",
-            "keywords": [
-                "config-aggregator",
-                "config-provider",
-                "laminas",
-                "mezzio",
-                "webware"
-            ],
-            "support": {
-                "issues": "https://github.com/webinertia/provider-ordering-preprocessor/issues",
-                "source": "https://github.com/webinertia/provider-ordering-preprocessor/tree/1.0.0"
-            },
-            "time": "2026-12-06T05:22:43+00:00",
-            "published-time": "2026-12-06T23:00:11+00:00"
         },
         {
             "name": "webware/webware-configmanager",

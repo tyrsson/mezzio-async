@@ -43,7 +43,7 @@ and configurator split are reviewed and kept where sound. Research and the mezzi
 | II Extension owns the network | Pass | Static, TLS, compression, proxies, reload and access log all delegated through `HttpServerConfig`, `StaticHandler` and log sinks. Extension types sit behind interfaces, and integration tests assert the extension is loaded (T002a) |
 | III Console via webware-console | Pass | `Console\` commands registered under `ConsoleInterface::class`, no laminas-cli |
 | IV Per-request isolation | Pass, provisional | `Isolation\` namespace and `StatefulServiceInterface`, documented unsafe idioms. The mechanism is revisited when a real service needs it (FR-012) |
-| V Dependency floor | Pass | `webware-console` is `require-dev` plus `suggest`, confirmed by the owner in clarification 2026-12-08. One Webware runtime `require`, an owner decision: `webware-event` for PSR-14. `provider-ordering-preprocessor` is `require-dev` plus `suggest`, for the `#[LoadAfter]` attribute |
+| V Dependency floor | Pass | `webware-console` is `require-dev` plus `suggest`, confirmed by the owner in clarification 2026-12-08. Webware runtime requires: `webware-event` for PSR-14 (owner decision), and `webware-configmanager-provider-ordering` for the `#[LoadBefore]` attribute class, which is inert when it is only a dev dependency because an uninstalled attribute class is never matched |
 
 No violations to justify.
 
