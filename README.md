@@ -28,6 +28,9 @@ composer require webware/webware-async
 Register `Webware\Async\ConfigProvider` in `config/config.php`. It carries `#[LoadBefore(App\ConfigProvider::class)]`, so
 the application provider loads after it and wins wherever both set the same key.
 
+The attribute is read by `Webware\ConfigManager\ConfigAggregator`. Under Laminas' aggregator it is inert, so list this
+provider before `App\ConfigProvider` yourself.
+
 That is the whole application change. Nothing in `public/index.php`, `config/pipeline.php` or the route files has to move.
 
 ## Running a server

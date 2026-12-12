@@ -35,6 +35,7 @@
         "psr/http-server-handler": "^1.0",
         "psr/http-server-middleware": "^1.0",
         "symfony/console": "^7.4 || ^8.0",
+        "webware/webware-configmanager-provider-ordering": "^1.0.1",
         "webware/webware-event": "^1.0@alpha",
         "webware/webware-filewriter": "^1.0@alpha"
     },
@@ -48,12 +49,12 @@
         "phpunit/phpunit": "^13.4",
         "roave/security-advisories": "dev-master",
         "true-async/ide-helper": "^1.0",
-        "webware/provider-ordering-preprocessor": "^1.0",
+        "webware/webware-configmanager": "^1.0",
         "webware/webware-console": "^1.0@alpha",
         "webware/webware-tools": "^2.1"
     },
     "suggest": {
-        "webware/provider-ordering-preprocessor": "Honours the LoadBefore attribute on this package's ConfigProvider, so the application provider loads after it",
+        "webware/webware-configmanager": "Reads the LoadBefore attribute on this package's ConfigProvider, so the application provider loads after it",
         "webware/webware-console": "Lists the async:start command in the console menu"
     },
     "extra": {
@@ -69,6 +70,7 @@
     },
     "autoload-dev": {
         "psr-4": {
+            "App\\": "test/integration/fixtures/App/",
             "WebwareTest\\Async\\": "test/unit/",
             "WebwareTestIntegration\\Async\\": "test/integration/",
             "WebwareTestIntegration\\Async\\Fixtures\\": "test/integration/fixtures/"
