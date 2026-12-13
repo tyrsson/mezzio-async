@@ -35,6 +35,21 @@ final readonly class PidFile
     ) {}
 
     /**
+     * When the record was written, as a unix timestamp. A record written by an earlier version
+     * carries no start time, so its own age is what places it.
+     *
+     * @throws ProcessControlException
+     */
+    public function modifiedAt(): ?int
+    {
+        try {
+            return Filesystem\get_modification_time($this->path);
+        } catch (FilesystemException) {
+            return null;
+        }
+    }
+
+    /**
      * @throws ProcessControlException
      */
     public function read(): ?PidRecord
@@ -48,6 +63,8 @@ final readonly class PidFile
                 'pid'       => Type\positive_int(),
                 'workers'   => Type\positive_int(),
                 'listeners' => Type\vec(Type\string()),
+                'boot'      => Type\optional(Type\non_empty_string()),
+                'ticks'     => Type\optional(Type\positive_int()),
             ])->assert(Json\decode(File\read($this->path)));
         } catch (
             CancelledException|FileException|FilesystemException|JsonException|TypeException|InvariantViolationException $exception
@@ -58,7 +75,13 @@ final readonly class PidFile
             );
         }
 
-        return new PidRecord($data['pid'], $data['workers'], $data['listeners']);
+        return new PidRecord(
+            $data['pid'],
+            $data['workers'],
+            $data['listeners'],
+            $data['boot'] ?? null,
+            $data['ticks'] ?? null,
+        );
     }
 
     /**
@@ -83,11 +106,22 @@ final readonly class PidFile
      */
     public function write(PidRecord $record): void
     {
+        $data = [
+            'pid'       => $record->pid,
+            'workers'   => $record->workers,
+            'listeners' => $record->listeners,
+        ];
+
+        $boot  = $record->boot;
+        $ticks = $record->ticks;
+
+        if (null !== $boot && null !== $ticks) {
+            $data['boot']  = $boot;
+            $data['ticks'] = $ticks;
+        }
+
         try {
-            FileWriter::writeTree(
-                $this->path,
-                Json\encode(['pid' => $record->pid, 'workers' => $record->workers, 'listeners' => $record->listeners]),
-            );
+            FileWriter::writeTree($this->path, Json\encode($data));
         } catch (FileException|FileWriterException|FilesystemException|JsonException $exception) {
             throw new ProcessControlException(
                 sprintf('The pid file "%s" cannot be written: %s', $this->path, $exception->getMessage()),
