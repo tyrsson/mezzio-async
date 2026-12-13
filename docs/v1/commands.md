@@ -86,12 +86,18 @@ Prints what the pid file recorded: pid, worker count and listeners. Runtime coun
 `pid_file` defaults to `data/async/server.pid`, and the record is JSON:
 
 ```json
-{"pid": 4821, "workers": 4, "listeners": ["0.0.0.0:8080"]}
+{"pid": 4821, "workers": 4, "listeners": ["0.0.0.0:8080"], "started": 178900}
 ```
 
-It is written after the configuration is applied and removed on shutdown. A crashed run leaves a stale record, and the
-next start replaces it rather than refusing to start. A second `async:start` while one is running exits 1 with
-"already running".
+`started` is when the process that wrote the record began, as a unix timestamp. It is there because a pid on its own
+does not identify a process: the kernel reuses pids, and inside a container the server normally holds pid 1, which
+exists again in every new container. The liveness check therefore requires the recorded pid to be alive *and* to have
+started when the record says it did, so a record left behind by an earlier run on the same pid is replaced rather than
+honoured. A record written before this field existed is placed by its own file timestamp instead.
+
+The record is written after the configuration is applied and removed on shutdown. A crashed run, a restarted container
+or a recycled pid all leave a stale record that the next start replaces; no manual cleanup is needed. A second
+`async:start` while one is running exits 1 with "already running".
 
 The control commands do not load the extension. They read the pid file, so they work in a plain PHP process on the same
 host.

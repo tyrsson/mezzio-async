@@ -22,6 +22,7 @@ use function clearstatcache;
 use function extension_loaded;
 use function file_get_contents;
 use function is_file;
+use function posix_getpid;
 use function sys_get_temp_dir;
 use function unlink;
 use function usleep;
@@ -41,6 +42,26 @@ use const PHP_BINARY;
 final class ServerControlTest extends TestCase
 {
     private ServerProcess $server;
+
+    #[Test]
+    public function aPidThatBelongsToAnotherProcessIsReplacedAtStartup(): void
+    {
+        $stale = new PidFile($this->server->pidFile);
+        $stale->write(new PidRecord(
+            pid      : posix_getpid(),
+            workers  : 1,
+            listeners: [],
+            boot     : 'an-earlier-boot',
+            ticks    : 4_242,
+        ));
+
+        $this->start(
+            workers: 1,
+        );
+
+        static::assertSame(200, $this->requestWithRetry('/ping'));
+        static::assertSame(0, $this->server->stop());
+    }
 
     #[Test]
     public function aPoolIsReportedReloadedAndStopped(): void

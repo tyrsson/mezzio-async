@@ -11,6 +11,7 @@ use Webware\Async\Exception\ProcessControlException;
 use Webware\Async\Process\PidFile;
 use Webware\Async\Process\PidRecord;
 
+use function file_get_contents;
 use function file_put_contents;
 use function is_dir;
 use function is_file;
@@ -65,6 +66,23 @@ final class PidFileTest extends TestCase
     }
 
     #[Test]
+    public function aRecordWithoutAStartWritesNeitherPart(): void
+    {
+        $file = new PidFile("{$this->dir}/server.pid");
+        $file->write(new PidRecord(
+            pid      : 5,
+            workers  : 1,
+            listeners: [],
+            boot     : 'boot',
+        ));
+
+        static::assertSame(
+            '{"pid":5,"workers":1,"listeners":[]}',
+            (string) file_get_contents("{$this->dir}/server.pid"),
+        );
+    }
+
+    #[Test]
     public function aWriteThatCannotReplaceTheTargetIsReported(): void
     {
         mkdir($this->dir, permissions: 0o777, recursive: true);
@@ -98,6 +116,34 @@ final class PidFileTest extends TestCase
     }
 
     #[Test]
+    public function readsARecordWrittenBeforeTheStartWasRecorded(): void
+    {
+        $this->writeRaw('{"pid": 4242, "workers": 1, "listeners": []}');
+
+        $record = new PidFile("{$this->dir}/server.pid")->read();
+
+        static::assertSame(4242, $record?->pid);
+        static::assertNull($record?->boot);
+        static::assertFalse((bool) $record?->hasStart());
+    }
+
+    #[Test]
+    public function readsTheTimeARecordWasWritten(): void
+    {
+        $file = new PidFile("{$this->dir}/server.pid");
+
+        static::assertNull($file->modifiedAt());
+
+        $file->write(new PidRecord(
+            pid      : 11,
+            workers  : 1,
+            listeners: [],
+        ));
+
+        static::assertNotNull($file->modifiedAt());
+    }
+
+    #[Test]
     public function removesTheFileAndToleratesItBeingGone(): void
     {
         $file = new PidFile("{$this->dir}/server.pid");
@@ -111,6 +157,16 @@ final class PidFileTest extends TestCase
         $file->remove();
 
         static::assertNull($file->read());
+    }
+
+    #[Test]
+    public function startTicksThatAreNotPositiveAreReportedAsCorrupt(): void
+    {
+        $this->writeRaw('{"pid": 4242, "workers": 1, "listeners": [], "boot": "b", "ticks": 0}');
+
+        $this->expectException(ProcessControlException::class);
+
+        new PidFile("{$this->dir}/server.pid")->read();
     }
 
     #[Test]
@@ -129,6 +185,26 @@ final class PidFileTest extends TestCase
         static::assertSame(4242, $record->pid);
         static::assertSame(3, $record->workers);
         static::assertSame(['0.0.0.0:8080', 'unix:/tmp/a.sock'], $record->listeners);
+    }
+
+    #[Test]
+    public function writesAndReadsTheStartOfTheRecordedProcess(): void
+    {
+        $file = new PidFile("{$this->dir}/server.pid");
+
+        $file->write(new PidRecord(
+            pid      : 4242,
+            workers  : 1,
+            listeners: [],
+            boot     : 'boot-id',
+            ticks    : 9_000,
+        ));
+
+        $record = $file->read();
+
+        static::assertSame('boot-id', $record?->boot);
+        static::assertSame(9_000, $record?->ticks);
+        static::assertTrue((bool) $record?->hasStart());
     }
 
     protected function setUp(): void
