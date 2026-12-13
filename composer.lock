@@ -10028,16 +10028,16 @@
         },
         {
             "name": "webware/webware-tools",
-            "version": "2.1.1",
+            "version": "2.1.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/webinertia/webware-tools.git",
-                "reference": "ad79e6cba4abe1adc4b5c937efc28f8a21b2f7ff"
+                "reference": "89f1b43082a889592406fd0f4b8dc9021b274c37"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/webinertia/webware-tools/zipball/ad79e6cba4abe1adc4b5c937efc28f8a21b2f7ff",
-                "reference": "ad79e6cba4abe1adc4b5c937efc28f8a21b2f7ff",
+                "url": "https://api.github.com/repos/webinertia/webware-tools/zipball/89f1b43082a889592406fd0f4b8dc9021b274c37",
+                "reference": "89f1b43082a889592406fd0f4b8dc9021b274c37",
                 "shasum": ""
             },
             "require": {
@@ -10066,10 +10066,10 @@
             ],
             "support": {
                 "issues": "https://github.com/webinertia/webware-tools/issues",
-                "source": "https://github.com/webinertia/webware-tools/tree/2.1.1"
+                "source": "https://github.com/webinertia/webware-tools/tree/2.1.2"
             },
-            "time": "2026-12-09T03:12:19+00:00",
-            "published-time": "2026-12-09T03:12:31+00:00"
+            "time": "2026-12-13T07:59:28+00:00",
+            "published-time": "2026-12-13T07:59:45+00:00"
         }
     ],
     "aliases": [],
