@@ -86,14 +86,21 @@ Prints what the pid file recorded: pid, worker count and listeners. Runtime coun
 `pid_file` defaults to `data/async/server.pid`, and the record is JSON:
 
 ```json
-{"pid": 4821, "workers": 4, "listeners": ["0.0.0.0:8080"], "started": 178900}
+{
+  "pid": 4821,
+  "workers": 4,
+  "listeners": ["0.0.0.0:8080"],
+  "boot": "5a6c94aa-e202-4535-b044-257eb16f9359",
+  "ticks": 15232662
+}
 ```
 
-`started` is when the process that wrote the record began, as a unix timestamp. It is there because a pid on its own
-does not identify a process: the kernel reuses pids, and inside a container the server normally holds pid 1, which
-exists again in every new container. The liveness check therefore requires the recorded pid to be alive *and* to have
-started when the record says it did, so a record left behind by an earlier run on the same pid is replaced rather than
-honoured. A record written before this field existed is placed by its own file timestamp instead.
+`boot` and `ticks` identify the process that wrote the record: the boot the kernel is running, and where in that boot
+the process began, in clock ticks. They are there because a pid on its own does not identify a process. The kernel
+reuses pids, and inside a container the server normally holds pid 1, which exists again in every new container, so "the
+pid is alive" cannot tell the running server apart from a record the previous container left behind. The liveness check
+requires the recorded pid to be alive *and* to have the same start, so such a record is replaced rather than honoured. A
+record written before these fields existed is placed by its own file timestamp instead.
 
 The record is written after the configuration is applied and removed on shutdown. A crashed run, a restarted container
 or a recycled pid all leave a stale record that the next start replaces; no manual cleanup is needed. A second
