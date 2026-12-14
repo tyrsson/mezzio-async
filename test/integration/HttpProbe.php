@@ -16,7 +16,6 @@ use function set_error_handler;
 use function sprintf;
 use function str_contains;
 use function stream_context_create;
-use function usleep;
 
 /**
  * Talks to a server on 127.0.0.1 for the integration suite.
@@ -26,6 +25,25 @@ final readonly class HttpProbe
     public function __construct(
         private int $port,
     ) {}
+
+    public function isListening(): bool
+    {
+        set_error_handler(static fn(): bool => true);
+
+        try {
+            $socket = fsockopen('127.0.0.1', $this->port);
+        } finally {
+            restore_error_handler();
+        }
+
+        if (false === $socket) {
+            return false;
+        }
+
+        fclose($socket);
+
+        return true;
+    }
 
     /**
      * @return array{status: int, body: string, headers: list<string>, json: array<string, mixed>}
@@ -66,30 +84,5 @@ final readonly class HttpProbe
         $json = json_decode($body, associative: true) ?? [];
 
         return ['status' => (int) $matches[1], 'body' => $body, 'headers' => $responseHeaders, 'json' => $json];
-    }
-
-    /**
-     * @throws RuntimeException
-     */
-    public function waitUntilListening(): void
-    {
-        set_error_handler(static fn(): bool => true);
-
-        try {
-            for ($attempt = 0; $attempt < 300; ++$attempt) {
-                $socket = fsockopen('127.0.0.1', $this->port);
-                if (false !== $socket) {
-                    fclose($socket);
-
-                    return;
-                }
-
-                usleep(100_000);
-            }
-        } finally {
-            restore_error_handler();
-        }
-
-        throw new RuntimeException('The server did not start listening.');
     }
 }
