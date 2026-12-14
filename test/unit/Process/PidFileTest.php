@@ -55,6 +55,21 @@ final class PidFileTest extends TestCase
     }
 
     #[Test]
+    public function aFileThatVanishesBetweenTheCheckAndTheReadReadsAsNoRecord(): void
+    {
+        VanishingFile::register();
+
+        try {
+            VanishingFile::vanishAfterTheNextStat();
+            $file = new PidFile(VanishingFile::SCHEME . '://gone.pid');
+
+            static::assertNull($file->read());
+        } finally {
+            VanishingFile::unregister();
+        }
+    }
+
+    #[Test]
     public function aFileWithTheWrongShapeIsReportedAsCorrupt(): void
     {
         $this->writeRaw('{"pid": 0, "workers": 1, "listeners": []}');
