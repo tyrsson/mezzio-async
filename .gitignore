@@ -12,11 +12,9 @@
 /.vscode
 /mago-results.txt
 *:Zone.Identifier
-
 # `/bin/mago.bat` is deliberately NOT listed here. It is a tracked artifact, shipped
 # by the alignment task list and present in the repository template, because
 # Infection cannot run Mago on Windows without it. See issue 59.
-
 # Spec Kit infrastructure is tracked deliberately: `.specify/` and
 # `.github/skills/` are what seed the workflow in a derived repository, and they
 # exist for the life of the project.
@@ -33,9 +31,3 @@
 /.specify/extensions/.cache/
 __pycache__/
 *.pyc
-
-# Benchmark runs are artifacts, not sources: the samples and the app's vendor tree stay out.
-/benchmarks/results/*
-!/benchmarks/results/.gitkeep
-/benchmarks/app/vendor/
-/benchmarks/app/data/
