@@ -69,6 +69,12 @@ final readonly class PidFile
         } catch (
             CancelledException|FileException|FilesystemException|JsonException|TypeException|InvariantViolationException $exception
         ) {
+            // A server removes its record on shutdown, and async:stop polls for exactly that. A file
+            // that is gone by the time we open it is the answer, not a corrupt file.
+            if (! Filesystem\exists($this->path)) {
+                return null;
+            }
+
             throw new ProcessControlException(
                 sprintf('The pid file "%s" cannot be read: %s', $this->path, $exception->getMessage()),
                 previous: $exception,
