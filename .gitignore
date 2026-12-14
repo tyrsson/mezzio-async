@@ -33,3 +33,9 @@
 /.specify/extensions/.cache/
 __pycache__/
 *.pyc
+
+# Benchmark runs are artifacts, not sources: the samples and the app's vendor tree stay out.
+/benchmarks/results/*
+!/benchmarks/results/.gitkeep
+/benchmarks/app/vendor/
+/benchmarks/app/data/
