@@ -28,6 +28,22 @@ final class PidFileTest extends TestCase
     private string $dir;
 
     #[Test]
+    public function aFileThatDisappearsWhileBeingReadReadsAsNoRecord(): void
+    {
+        // async:stop polls while the server removes its own record, so a read that loses the race
+        // must answer "no server", not "corrupt file".
+        $file = new PidFile("{$this->dir}/server.pid");
+        $file->write(new PidRecord(
+            pid      : 21,
+            workers  : 1,
+            listeners: [],
+        ));
+        $file->remove();
+
+        static::assertNull($file->read());
+    }
+
+    #[Test]
     public function aFileThatIsNotJsonIsReportedAsCorrupt(): void
     {
         $this->writeRaw('not json');
@@ -154,22 +170,6 @@ final class PidFileTest extends TestCase
         ));
 
         $file->remove();
-        $file->remove();
-
-        static::assertNull($file->read());
-    }
-
-    #[Test]
-    public function aFileThatDisappearsWhileBeingReadReadsAsNoRecord(): void
-    {
-        // async:stop polls while the server removes its own record, so a read that loses the race
-        // must answer "no server", not "corrupt file".
-        $file = new PidFile("{$this->dir}/server.pid");
-        $file->write(new PidRecord(
-            pid      : 21,
-            workers  : 1,
-            listeners: [],
-        ));
         $file->remove();
 
         static::assertNull($file->read());
