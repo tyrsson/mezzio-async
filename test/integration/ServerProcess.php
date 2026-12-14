@@ -36,6 +36,8 @@ final class ServerProcess
 
     public readonly string $pidFile;
 
+    public readonly string $logFile;
+
     /** @var resource|null */
     private mixed $process = null;
 
@@ -46,6 +48,7 @@ final class ServerProcess
             max: 40_000,
         );
         $this->pidFile = sys_get_temp_dir() . "/webware-async-it-{$this->port}.pid";
+        $this->logFile = sys_get_temp_dir() . "/webware-async-it-{$this->port}.log";
     }
 
     public function kill(): void
@@ -59,6 +62,10 @@ final class ServerProcess
         clearstatcache();
         if (is_file($this->pidFile)) {
             unlink($this->pidFile);
+        }
+
+        if (is_file($this->logFile)) {
+            unlink($this->logFile);
         }
     }
 
@@ -114,12 +121,12 @@ final class ServerProcess
     /**
      * @param list<string> $command
      * @param array<string, string> $extra
-     * @param ?string $outputFile keeps the server output in this file instead of discarding it
+     * @param ?string $outputFile keeps the server output in this file instead of the log file
      * @throws RuntimeException
      */
     public function start(array $command, ?string $cwd = null, array $extra = [], ?string $outputFile = null): void
     {
-        $output  = $outputFile ?? '/dev/null';
+        $output  = $outputFile ?? $this->logFile;
         $process = proc_open(
             $command,
             [1 => ['file', $output, 'a'], 2 => ['file', $output, 'a']],
@@ -177,12 +184,10 @@ final class ServerProcess
         throw new RuntimeException('The server did not exit.');
     }
 
-    /**
-     * @throws RuntimeException
-     */
+    /** @throws RuntimeException */
     public function waitUntilListening(): void
     {
-        new HttpProbe($this->port)->waitUntilListening();
+        new StartupWait($this->port, $this->process, $this->logFile)->wait();
     }
 
     /**
