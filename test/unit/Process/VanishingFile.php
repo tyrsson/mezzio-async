@@ -6,6 +6,8 @@ namespace WebwareTest\Async\Process;
 
 use function array_fill_keys;
 use function clearstatcache;
+use function in_array;
+use function stream_get_wrappers;
 use function stream_wrapper_register;
 use function stream_wrapper_unregister;
 
@@ -32,7 +34,11 @@ final class VanishingFile
 
     public static function unregister(): void
     {
-        @stream_wrapper_unregister(self::SCHEME);
+        if (! in_array(self::SCHEME, stream_get_wrappers(), strict: true)) {
+            return;
+        }
+
+        stream_wrapper_unregister(self::SCHEME);
         clearstatcache();
     }
 
@@ -43,13 +49,14 @@ final class VanishingFile
         clearstatcache();
     }
 
-    /** @return resource|false */
+    // @mago-expect lint:method-name
     public function stream_open(string $path, string $mode, int $options, ?string &$openedPath): bool
     {
         return false;
     }
 
     /** @return array<string, int>|false */
+    // @mago-expect lint:method-name
     public function url_stat(string $path, int $flags): array|false
     {
         if (! self::$existsForOneMoreStat) {
@@ -74,9 +81,9 @@ final class VanishingFile
                 'blksize',
                 'blocks',
             ],
-            0,
+            value: 0,
         );
-        $stat['mode'] = 0o100644;
+        $stat['mode'] = 0o100_644;
         $stat['size'] = 32;
 
         return $stat;
